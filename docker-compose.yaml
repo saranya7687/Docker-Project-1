@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  frontend:
+    build: ./   
+    container_name: flask_frontend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: backend      
+      DB_USER: root
+      DB_PASSWORD: 1nd1a
+      DB_NAME: MYUsers
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    build: ./mysql
+    container_name: backend
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 1nd1a
+      MYSQL_DATABASE: MYUsers
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
